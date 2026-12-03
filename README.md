@@ -50,9 +50,14 @@ All need `versatia.npcs.command.npcs` (operators). Routes and chosen skins are k
 
 ## Other plugins
 
-A plugin offers NPC skins by injecting `NpcSkins` and registering an `NpcSkinSource` under a name, at every start and
-reload of what its skins are read from: the source lists the paths of its skins (`warrior/noble`) and gives the
-texture of each. VersatiaRpg-Characters registers the looks of its `skins.yml` as `characters`.
+The skins of NPCs live in `plugins/VersatiaNpcs/skins.yml`, groups to any depth, offered as the source `npcs`
+(`/npcs skin set npcs village guards captain`). A plugin offers skins of its own by injecting `NpcSkins` and
+registering an `NpcSkinSource` under a name, at every start and reload of what its skins are read from: the source
+lists the paths of its skins (`warrior/noble`) and gives the texture of each. VersatiaRpg-Characters registers the
+looks of its `skins` folder as `characters`. VersatiaNpcs fires no events of its own; Citizens' events cover its NPCs.
+
+The documentation is on the site: [VersatiaNpcs](https://versatia.dev/experimental/plugins/npcs) for developers and
+[VersatiaNpcs](https://versatia.dev/admin/experimental/npcs) for server admins.
 
 ## Building
 
