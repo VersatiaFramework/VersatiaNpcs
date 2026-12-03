@@ -2,12 +2,22 @@ package dev.versatia.npcs.dialogue
 
 import net.kyori.adventure.text.Component
 
-/** A dialogue file as read: where a conversation starts and its nodes by id. */
-internal class Dialogue(val id: String, val start: Route, val nodes: Map<String, DialogueNode>) {
-    /** Nodes that neither `start`, a `next` nor a `checkpoint` of a node reachable from the start leads to. */
+/**
+ * A dialogue file as read: where a conversation starts, its nodes by id, the actions run at every opening, and the NPCs
+ * it names as its speakers, by number and by name.
+ */
+internal class Dialogue(
+    val id: String,
+    val start: Route,
+    val nodes: Map<String, DialogueNode>,
+    val onOpen: List<Effect> = emptyList(),
+    val numbers: Set<Int> = emptySet(),
+    val names: Set<String> = emptySet(),
+) {
+    /** Nodes that neither `start`, a `checkpoint` of `on-open`, a `next` nor a `checkpoint` of a node reachable from them leads to. */
     val unreachable: List<String> = run {
         val reached = LinkedHashSet<String>()
-        val waiting = ArrayDeque(start.targets)
+        val waiting = ArrayDeque(start.targets + onOpen.mapNotNull { (it as? Effect.Checkpoint)?.node })
         while (waiting.isNotEmpty()) {
             val node = nodes[waiting.removeFirst()] ?: continue
             if (!reached.add(node.id)) continue
@@ -53,7 +63,7 @@ internal sealed interface Check {
 }
 
 internal sealed interface Effect {
-    /** The next conversation starts at [node]; null in a choice means the node the choice leads to. */
+    /** The next conversation starts at [node]; null means the node a choice leads to, or the one `on-open` opens. */
     data class Checkpoint(val node: String?) : Effect
 
     data class Flag(val name: String) : Effect

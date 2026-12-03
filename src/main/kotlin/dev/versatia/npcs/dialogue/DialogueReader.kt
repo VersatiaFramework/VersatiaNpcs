@@ -15,7 +15,11 @@ internal class DialogueReader(private val vocabulary: DialogueVocabulary, privat
         if (ids.isEmpty()) nodesValue.fail("holds no node")
         ids.forEach { key(nodesValue[it], it, "a node") }
         val nodes = ids.associateWith { node(it, nodesValue[it], ids) }
-        return Dialogue(id, route(root[START], ids), nodes)
+        val onOpen = effects(root[ON_OPEN], ids) { Effect.Checkpoint(null) }
+        val speakers = root[NPCS].takeUnless { it.isAbsent }?.let { if (it.isList) it.list() else listOf(it) }.orEmpty()
+        val names = speakers.filter { it.isText }.map { name -> name.string().also { if (it.isBlank()) name.fail("is empty; write an NPC's number or name") } }
+        val numbers = speakers.filterNot { it.isText }.map { number -> number.int().also { if (it < 0) number.fail("is no NPC's number") } }
+        return Dialogue(id, route(root[START], ids), nodes, onOpen, numbers.toSet(), names.toSet())
     }
 
     private fun node(id: String, value: DialogueValue, ids: Set<String>): DialogueNode {
@@ -146,6 +150,8 @@ internal class DialogueReader(private val vocabulary: DialogueVocabulary, privat
         const val NAMING = "1 to 64 lower-case letters, digits, _ or -"
 
         private const val START = "start"
+        private const val ON_OPEN = "on-open"
+        private const val NPCS = "npcs"
         private const val NODES = "nodes"
         private const val TEXT = "text"
         private const val CHOICES = "choices"
@@ -160,7 +166,7 @@ internal class DialogueReader(private val vocabulary: DialogueVocabulary, privat
         private const val FLAG = "flag"
         private const val NPC = "npc"
 
-        private val ROOT_KEYS = listOf(START, NODES)
+        private val ROOT_KEYS = listOf(NPCS, START, ON_OPEN, NODES)
         private val NODE_KEYS = listOf(TEXT, CHOICES, ACTIONS, NOTE)
         private val CHOICE_KEYS = listOf(TEXT, NEXT, IF, UNLESS, ACTIONS, ID, NOTE)
         private val BRANCH_KEYS = listOf(IF, UNLESS, THEN)

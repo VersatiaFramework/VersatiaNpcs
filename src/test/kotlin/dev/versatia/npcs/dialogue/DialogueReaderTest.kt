@@ -112,6 +112,28 @@ class DialogueReaderTest {
     }
 
     @Test
+    fun `on-open holds the actions of every opening, a bare checkpoint naming the node opened`() =
+        assertEquals(listOf(Effect.Flag("seen"), Effect.Checkpoint(null)), read("on-open: [flag: seen, checkpoint]\nstart: a\nnodes:\n  a: {text: A}").onOpen)
+
+    @Test
+    fun `a checkpoint of on-open makes its node reachable`() =
+        assertEquals(emptyList(), read("on-open: [checkpoint: b]\nstart: a\nnodes:\n  a: {text: A}\n  b: {text: B}").unreachable)
+
+    @Test
+    fun `npcs takes numbers and names, or one of them alone`() {
+        val both = read("npcs: [3, Strażnik Talmerii]\nstart: a\nnodes:\n  a: {text: A}")
+        assertEquals(setOf(3), both.numbers)
+        assertEquals(setOf("Strażnik Talmerii"), both.names)
+        assertEquals(setOf(6), read("npcs: 6\nstart: a\nnodes:\n  a: {text: A}").numbers)
+    }
+
+    @Test
+    fun `an empty name or a negative number in npcs fails naming its place`() {
+        assertContains(failure("npcs: ['']\nstart: a\nnodes:\n  a: {text: A}"), "npcs")
+        assertContains(failure("npcs: [-1]\nstart: a\nnodes:\n  a: {text: A}"), "is no NPC's number")
+    }
+
+    @Test
     fun `a node nothing leads to is unreachable`() =
         assertEquals(listOf("lost"), read("start: a\nnodes:\n  a: {text: A}\n  lost: {text: B}").unreachable)
 
@@ -202,6 +224,8 @@ class DialogueReaderTest {
             override val dialogue = "old-captain"
             override val node = "stand-by"
             override val choice = "1"
+
+            override fun <T : Any> plan(key: Any, start: () -> T) = start()
         }
     }
 }

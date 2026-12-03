@@ -42,7 +42,7 @@ flames along a leg it will not walk.
 | `/npcs skin clear` | takes that skin off |
 | `/npcs dialogue set <id>` | makes the selected NPC speak a dialogue of `dialogues/` (`/npcs dialogue set town/guard`) |
 | `/npcs dialogue clear` | makes it speak none |
-| `/npcs dialogue reset <player> <id>` | an online player starts that dialogue anew, with every character of theirs |
+| `/npcs dialogue reset <player> <id>` | an online player starts that dialogue anew, with every character of theirs and every NPC |
 | `/npcs place` | right clicks with the tool move the selected NPC |
 | `/npcs route edit` | right clicks with the tool edit the selected NPC's route |
 | `/npcs route add [here] [position]` | adds a point at the block you look at (or where you stand), last or at a position |
@@ -56,11 +56,13 @@ All need `versatia.npcs.command.npcs` (operators). Routes, chosen skins and dial
 ## Dialogues
 
 A dialogue is a file of `plugins/VersatiaNpcs/dialogues/`, its id the path without `.yml` (`town/guard`), read once
-the server has started and at every reload, all files or none. Its `start` leads to a node, through branches with
-`if`/`unless` conditions; a node has a `text`, `actions` run as it opens and `choices`, each with a `text`, conditions
-deciding whether it shows, `actions` and a `next` node (none ends the conversation). Built in: the actions `checkpoint`
-(where the dialogue goes on next time) and `flag`, the conditions `npc` and `flag`. A right click on the NPC opens the
-window at the last checkpoint; texts are MiniMessage with the arguments `{player}` and `{npc}`.
+the server has started, at every reload and when a file changed, at the next conversation, all files or none. Its
+`npcs` names the NPCs that speak it, by number or by name (`/npcs dialogue set` wins over it), `on-open` holds actions
+run at every opening, and `start` leads to a node, through branches with `if`/`unless` conditions; a node has a `text`,
+`actions` run as it opens and `choices`, each with a `text`, conditions deciding whether it shows, `actions` and a
+`next` node (none ends the conversation). Built in: the actions `checkpoint` (where the dialogue goes on next time)
+and `flag`, the conditions `npc` and `flag`, all kept per player (or character) and NPC. A right click on the NPC
+opens the window at the last checkpoint; texts are MiniMessage with the arguments `{player}` and `{npc}`.
 
 ## Other plugins
 

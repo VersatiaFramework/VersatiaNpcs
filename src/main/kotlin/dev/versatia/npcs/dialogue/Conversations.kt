@@ -7,12 +7,12 @@ import dev.versatia.lifecycle.AutoInvoke
 import dev.versatia.messages.Messages
 import dev.versatia.npcs.editor.EditorTool
 import dev.versatia.npcs.editor.NpcEditor
+import dev.versatia.npcs.editor.NpcSelection
 import dev.versatia.npcs.event.DeniableDialogueEvent
 import dev.versatia.npcs.event.DialogueChoiceMadeEvent
 import dev.versatia.npcs.event.DialogueChooseEvent
 import dev.versatia.npcs.event.DialogueEndedEvent
 import dev.versatia.npcs.event.DialogueStartEvent
-import dev.versatia.npcs.route.NpcFile
 import dev.versatia.playerOrNull
 import dev.versatia.task.PluginScope
 import dev.versatia.text.Text
@@ -39,7 +39,8 @@ import org.bukkit.event.player.PlayerQuitEvent
 
 /**
  * Conversations with NPCs. A right click on an NPC that speaks a dialogue opens it at the node the last checkpoint of
- * the player's owner names, or where its `start` leads. A node runs its actions, then shows in a window: the NPC's name,
+ * the player's owner with that NPC names, or where its `start` leads, and runs the dialogue's `on-open` actions; a builder
+ * reads why the dialogue files fail while they do. A node runs its actions, then shows in a window: the NPC's name,
  * the node's text and the choices whose gates open, each with the reasons its actions give for refusing under it. A
  * click on a choice that nothing refuses decides where its `next` leads, runs its actions and opens that node; a choice
  * leading nowhere ends the conversation. Only the last window shown to a player answers a click. Fires the events of
@@ -49,7 +50,6 @@ import org.bukkit.event.player.PlayerQuitEvent
 internal class Conversations(
     private val book: DialogueBook,
     private val registry: DialogueRegistry,
-    private val file: NpcFile,
     private val editor: NpcEditor,
     private val tool: EditorTool,
     private val text: Text,
@@ -75,15 +75,18 @@ internal class Conversations(
 
     /** Starts the conversation of [npc] with [player]; false when it speaks no dialogue, or it did not start. */
     fun open(player: Player, npc: NPC): Boolean {
-        val dialogue = file.dialogue(npc.id)?.let(book::get) ?: return false
+        book.refresh()
+        book.failure?.takeIf { player.hasPermission(NpcSelection.PERMISSION) }?.let { messages["dialogue.files-failed"].send(player, arg("error", it)) }
+        val dialogue = book.dialogueOf(npc) ?: return false
         // A window left with Escape tells the server nothing: that conversation ends now
         end(player, DialogueEndedEvent.Cause.CLOSED)
         return guarded(player, npc, dialogue) {
             val owner = registry.ownerOf(player) ?: return@guarded false.also { messages["dialogue.nobody"].send(player, arg("npc", npc.name)) }
-            val saved = progress.place(player, owner, dialogue.id)?.takeIf { it in dialogue.nodes }
+            val saved = progress.place(player, owner, dialogue.id, npc.id)?.takeIf { it in dialogue.nodes }
             val node = saved ?: lead(dialogue.start, TalkAt(player, npc, dialogue.id, null, null, owner))
             if (denied(DialogueStartEvent(player, npc, dialogue.id, node), player, npc)) return@guarded false
-            enter(player, npc, dialogue, owner, node)
+            perform(dialogue.onOpen, TalkAt(player, npc, dialogue.id, node, null, owner), node)
+            if (player.isOnline) enter(player, npc, dialogue, owner, node)
             true
         } ?: false
     }
@@ -106,10 +109,14 @@ internal class Conversations(
 
     private fun enter(player: Player, npc: NPC, dialogue: Dialogue, owner: UUID, id: String) {
         val node = dialogue.nodes.getValue(id)
-        val talk = TalkAt(player, npc, dialogue.id, id, null, owner)
-        val reasons = node.actions.mapNotNull { refusal(it, talk) }
-        if (reasons.isEmpty()) node.actions.forEach { run(it, talk, null) } else reasons.forEach(player::sendMessage)
+        perform(node.actions, TalkAt(player, npc, dialogue.id, id, null, owner), null)
         if (player.isOnline) show(player, npc, dialogue, owner, node)
+    }
+
+    /** Runs [effects] when none refuses, else tells the player every reason; [next] is the node a bare checkpoint names. */
+    private fun perform(effects: List<Effect>, talk: TalkAt, next: String?) {
+        val reasons = effects.mapNotNull { refusal(it, talk) }
+        if (reasons.isEmpty()) effects.forEach { run(it, talk, next) } else reasons.forEach(talk.player::sendMessage)
     }
 
     private fun show(player: Player, npc: NPC, dialogue: Dialogue, owner: UUID, node: DialogueNode) {
@@ -173,16 +180,16 @@ internal class Conversations(
 
     private fun holds(check: Check, talk: TalkAt) = when (check) {
         is Check.Npc -> talk.npc.id in check.ids
-        is Check.Flag -> check.names.all { progress.has(talk.player, talk.owner, talk.dialogue, it) }
+        is Check.Flag -> check.names.all { progress.has(talk.player, talk.owner, talk.dialogue, talk.npc.id, it) }
         is Check.Registered -> check.test(talk)
     }
 
     private fun refusal(effect: Effect, talk: Talk) = (effect as? Effect.Registered)?.check?.invoke(talk)
 
-    /** Runs [effect]; a checkpoint without a node of its own names [next], the node its choice leads to. */
+    /** Runs [effect]; a checkpoint without a node of its own names [next], the node its choice leads to or `on-open` opens. */
     private fun run(effect: Effect, talk: TalkAt, next: String?) = when (effect) {
-        is Effect.Checkpoint -> progress.setPlace(talk.player, talk.owner, talk.dialogue, effect.node ?: requireNotNull(next))
-        is Effect.Flag -> progress.flag(talk.player, talk.owner, talk.dialogue, effect.name)
+        is Effect.Checkpoint -> progress.setPlace(talk.player, talk.owner, talk.dialogue, talk.npc.id, effect.node ?: requireNotNull(next))
+        is Effect.Flag -> progress.flag(talk.player, talk.owner, talk.dialogue, talk.npc.id, effect.name)
         is Effect.Registered -> effect.run(talk)
     }
 

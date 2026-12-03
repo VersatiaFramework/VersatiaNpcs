@@ -19,6 +19,11 @@ internal object DialogueFiles {
 
     fun any(folder: File) = files(folder).any()
 
+    /** What tells that a file changed: its path, when it was last written and its size. */
+    data class Stamp(val path: String, val modified: Long, val size: Long)
+
+    fun stamp(folder: File) = files(folder).map { Stamp(it.path, it.lastModified(), it.length()) }.toList()
+
     fun read(folder: File, reader: DialogueReader): Map<String, Dialogue> {
         val errors = mutableListOf<String>()
         val dialogues = files(folder).mapNotNull { file ->
@@ -38,6 +43,21 @@ internal object DialogueFiles {
         if (errors.isNotEmpty()) throw ConfigurationValueException("Dialogues cannot be read:\n" + errors.joinToString("\n"))
         return dialogues
     }
+
+    /** Which dialogue's `npcs:` names each NPC, by number and by name; an NPC that two files name fails, naming both. */
+    fun speakers(dialogues: Collection<Dialogue>): Pair<Map<Int, Dialogue>, Map<String, Dialogue>> {
+        val errors = mutableListOf<String>()
+        fun <K> index(keys: (Dialogue) -> Set<K>, what: (K) -> String) = HashMap<K, Dialogue>().also { index ->
+            for (dialogue in dialogues) for (key in keys(dialogue)) {
+                index.putIfAbsent(key, dialogue)?.let { errors += "${what(key)} is in the npcs: of both \"${path(it)}\" and \"${path(dialogue)}\"" }
+            }
+        }
+        val speakers = index(Dialogue::numbers) { "The NPC $it" } to index(Dialogue::names) { "The name \"$it\"" }
+        if (errors.isNotEmpty()) throw ConfigurationValueException("Dialogues cannot be read; an NPC is in the npcs: of one file at most:\n" + errors.joinToString("\n"))
+        return speakers
+    }
+
+    fun path(dialogue: Dialogue) = "$FOLDER/${dialogue.id}.yml"
 
     private fun files(folder: File) =
         if (folder.isDirectory) folder.walkTopDown().filter { it.isFile && it.extension == "yml" }.sortedBy { it.invariantSeparatorsPath } else emptySequence()

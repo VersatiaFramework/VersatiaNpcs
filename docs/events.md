@@ -47,7 +47,7 @@ player reads the reason.
 | `player` | the player talking |
 | `npc` | the Citizens NPC |
 | `dialogue` | the dialogue's id, its path under `dialogues/` without `.yml` (`town/guard`) |
-| `node` | the node the conversation opens at: where the last checkpoint or the dialogue's `start` leads |
+| `node` | the node the conversation opens at: where the last checkpoint with this NPC or the dialogue's `start` leads |
 
 ## DialogueChooseEvent
 

@@ -2,8 +2,8 @@ package dev.versatia.npcs.dialogue.store
 
 import java.util.UUID
 
-/** A dialogue of one owner: the player, or a character of theirs. */
-internal data class Spot(val owner: UUID, val dialogue: String)
+/** A dialogue spoken by one NPC, for one owner: the player, or a character of theirs. */
+internal data class Spot(val owner: UUID, val dialogue: String, val npc: Int)
 
 /** What the conversations of one account left: per [Spot], the node it goes on at next time and the flags set in it. */
 internal data class Progress(val account: UUID, val places: Map<Spot, String> = emptyMap(), val flags: Map<Spot, Set<String>> = emptyMap()) {
@@ -15,7 +15,7 @@ internal data class Progress(val account: UUID, val places: Map<Spot, String> = 
 
     fun flagged(spot: Spot, flag: String) = if (has(spot, flag)) this else copy(flags = flags + (spot to flags[spot].orEmpty() + flag))
 
-    /** Forgets [dialogue] for every owner of the account, so each starts it anew. */
+    /** Forgets [dialogue] with every NPC for every owner of the account, so each starts it anew. */
     fun reset(dialogue: String) = copy(places = places.filterKeys { it.dialogue != dialogue }, flags = flags.filterKeys { it.dialogue != dialogue })
 
     /** Forgets everything of [owner], a character that is no more. */

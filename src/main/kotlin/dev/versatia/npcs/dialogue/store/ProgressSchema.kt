@@ -18,10 +18,10 @@ internal object ProgressSchema : StoreSchema<UUID, Progress> {
 
     override fun load(sql: SqlScope, key: UUID): Progress? {
         val account = "account" to key
-        val places = sql.sql("SELECT owner, dialogue, node FROM {prefix}$PLACES WHERE account = :account", account)
-            .list { Spot(it.uuid("owner"), it.string("dialogue")) to it.string("node") }
-        val flags = sql.sql("SELECT owner, dialogue, flag FROM {prefix}$FLAGS WHERE account = :account", account)
-            .list { Spot(it.uuid("owner"), it.string("dialogue")) to it.string("flag") }
+        val places = sql.sql("SELECT owner, dialogue, npc, node FROM {prefix}$PLACES WHERE account = :account", account)
+            .list { Spot(it.uuid("owner"), it.string("dialogue"), it.int("npc")) to it.string("node") }
+        val flags = sql.sql("SELECT owner, dialogue, npc, flag FROM {prefix}$FLAGS WHERE account = :account", account)
+            .list { Spot(it.uuid("owner"), it.string("dialogue"), it.int("npc")) to it.string("flag") }
         if (places.isEmpty() && flags.isEmpty()) return null
         return Progress(key, places.toMap(), flags.groupBy({ it.first }, { it.second }).mapValues { it.value.toSet() })
     }
@@ -31,12 +31,12 @@ internal object ProgressSchema : StoreSchema<UUID, Progress> {
     override fun save(sql: SqlScope, key: UUID, value: Progress, previous: Progress?) {
         val places = previous?.places.orEmpty()
         value.places.filter { (spot, node) -> places[spot] != node }.forEach { (spot, node) ->
-            sql.upsert(PLACES, mapOf("account" to key, "owner" to spot.owner, "dialogue" to spot.dialogue, "node" to node), "account", "owner", "dialogue")
+            sql.upsert(PLACES, mapOf("account" to key, "owner" to spot.owner, "dialogue" to spot.dialogue, "npc" to spot.npc, "node" to node), "account", "owner", "dialogue", "npc")
         }
         (places.keys - value.places.keys).forEach { spot ->
             sql.sql(
-                "DELETE FROM {prefix}$PLACES WHERE account = :account AND owner = :owner AND dialogue = :dialogue",
-                "account" to key, "owner" to spot.owner, "dialogue" to spot.dialogue,
+                "DELETE FROM {prefix}$PLACES WHERE account = :account AND owner = :owner AND dialogue = :dialogue AND npc = :npc",
+                "account" to key, "owner" to spot.owner, "dialogue" to spot.dialogue, "npc" to spot.npc,
             ).update()
         }
         val before = flagsOf(previous)
@@ -45,14 +45,14 @@ internal object ProgressSchema : StoreSchema<UUID, Progress> {
         (after - before).forEach { (spot, flag) ->
             sql.upsert(
                 FLAGS,
-                mapOf("account" to key, "owner" to spot.owner, "dialogue" to spot.dialogue, "flag" to flag, "set_at" to now),
-                "account", "owner", "dialogue", "flag",
+                mapOf("account" to key, "owner" to spot.owner, "dialogue" to spot.dialogue, "npc" to spot.npc, "flag" to flag, "set_at" to now),
+                "account", "owner", "dialogue", "npc", "flag",
             )
         }
         (before - after).forEach { (spot, flag) ->
             sql.sql(
-                "DELETE FROM {prefix}$FLAGS WHERE account = :account AND owner = :owner AND dialogue = :dialogue AND flag = :flag",
-                "account" to key, "owner" to spot.owner, "dialogue" to spot.dialogue, "flag" to flag,
+                "DELETE FROM {prefix}$FLAGS WHERE account = :account AND owner = :owner AND dialogue = :dialogue AND npc = :npc AND flag = :flag",
+                "account" to key, "owner" to spot.owner, "dialogue" to spot.dialogue, "npc" to spot.npc, "flag" to flag,
             ).update()
         }
     }

@@ -5,6 +5,7 @@ import dev.versatia.VersatiaEngine
 import dev.versatia.di.LocalBean
 import dev.versatia.lifecycle.AutoInvoke
 import dev.versatia.messages.Messages
+import dev.versatia.npcs.dialogue.DialogueBook
 import dev.versatia.npcs.patrol.NpcPatrols
 import dev.versatia.npcs.route.NpcFile
 import dev.versatia.npcs.route.Waypoint
@@ -48,6 +49,7 @@ internal class NpcEditor(
     private val settings: EditorSettings,
     private val selection: NpcSelection,
     private val file: NpcFile,
+    private val dialogues: DialogueBook,
     private val patrols: NpcPatrols,
     private val holograms: WaypointHolograms,
     private val messages: Messages,
@@ -291,7 +293,12 @@ internal class NpcEditor(
         val skin = file.skin(npc.id)
         if (skin == null) messages["menu.skin-none"].send(player, id) else messages["menu.skin"].send(player, id, arg("skin", skin.toString()))
         val dialogue = file.dialogue(npc.id)
-        if (dialogue == null) messages["menu.dialogue-none"].send(player, id) else messages["menu.dialogue"].send(player, id, arg("dialogue", dialogue))
+        val named = dialogues.fileDialogueOf(npc)?.id
+        when {
+            dialogue != null -> messages["menu.dialogue"].send(player, id, arg("dialogue", dialogue))
+            named != null -> messages["menu.dialogue-file"].send(player, id, arg("dialogue", named))
+            else -> messages["menu.dialogue-none"].send(player, id)
+        }
         if (file.waypoints(npc.id).isEmpty()) {
             messages["menu.route-edit"].send(player, id)
             messages["menu.place"].send(player, id)

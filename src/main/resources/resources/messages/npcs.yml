@@ -46,6 +46,8 @@ menu:
   skin: "<neutral><label>Skin:</label> {skin} <click:suggest_command:'/npcs skin set '>Change</click>"
   skin-none: "<neutral><label>Skin:</label> none of a source <click:suggest_command:'/npcs skin set '>Choose</click>"
   dialogue: "<neutral><label>Dialogue:</label> {dialogue} <click:suggest_command:'/npcs dialogue set '>Change</click> <click:run_command:'/npcs dialogue clear'>Remove</click>"
+  # The dialogue whose npcs: names the NPC, which npcs.yml does not assign it
+  dialogue-file: "<neutral><label>Dialogue:</label> {dialogue} <hint>(its file names this NPC)</hint>"
   dialogue-none: "<neutral><label>Dialogue:</label> none <click:suggest_command:'/npcs dialogue set '>Choose</click>"
   route-edit: "<neutral><click:run_command:'/npcs route edit'>Draw a route</click>"
   place: "<neutral><click:run_command:'/npcs place'>Place it with the tool</click>"
@@ -93,11 +95,13 @@ dialogue:
   denied: "<negative>{npc} does not talk to you now."
   # The plugin deciding whose progress a player uses names nobody, such as while they play no character
   nobody: "<negative>You cannot talk to {npc} now."
+  # To a player with the editor's permission, at every conversation while a changed dialogue file fails: {error} says why
+  files-failed: "<negative>The dialogue files have mistakes, so NPCs speak them as read before. <hint>{error}</hint>"
   # /npcs dialogue set: {dialogue} an id, {dialogues} those dialogues/ holds
   chosen: "<positive>The NPC {id} speaks {dialogue} now."
   cleared: "<positive>The NPC {id} speaks no dialogue now."
   unknown: "<negative>There is no dialogue {dialogue}; dialogues/ holds {dialogues}."
   # /npcs dialogue reset: {player} is online, and starts {dialogue} anew
-  reset: "<positive>{player} starts {dialogue} anew, with every character."
+  reset: "<positive>{player} starts {dialogue} anew, with every character and NPC."
   no-player: "<negative>{player} is not online."
   none-read: "<negative>No dialogue is read. <hint>Dialogues need VersatiaModule-Database; with it, put one in plugins/VersatiaNpcs/dialogues/ and reload: <accent>/versatia reload npcs</accent></hint>"

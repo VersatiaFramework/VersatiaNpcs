@@ -11,6 +11,7 @@ class DialogueValue internal constructor(private val value: Any?, val place: Str
     val isAbsent get() = value == null
     val isMap get() = value is Map<*, *>
     val isList get() = value is List<*>
+    internal val isText get() = value is String
 
     /** Text, a number or a boolean as text. */
     fun string(): String = when (value) {

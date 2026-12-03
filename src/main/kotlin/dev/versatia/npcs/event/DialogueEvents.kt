@@ -33,8 +33,8 @@ abstract class DeniableDialogueEvent : Event(), Cancellable {
 }
 
 /**
- * Before [player] starts talking to [npc] in [dialogue], the id of its file, at [node], where their last checkpoint or
- * the dialogue's `start` leads. Denied, no window opens and the player reads the reason.
+ * Before [player] starts talking to [npc] in [dialogue], the id of its file, at [node], where their last checkpoint with
+ * [npc] or the dialogue's `start` leads. Denied, no window opens and the player reads the reason.
  */
 class DialogueStartEvent(val player: Player, val npc: NPC, val dialogue: String, val node: String) : DeniableDialogueEvent() {
     override fun getHandlers() = handlerList

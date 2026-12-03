@@ -19,16 +19,16 @@ internal class Progresses(database: Database) : PlayerStore<Progress> by databas
 @ConditionalOnPlugin("VersatiaModule-Database")
 @LocalBean
 internal class StoredProgress(private val store: Progresses, private val logger: Logger) : DialogueProgress {
-    override fun place(player: Player, owner: UUID, dialogue: String) = store[player].place(Spot(owner, dialogue))
+    override fun place(player: Player, owner: UUID, dialogue: String, npc: Int) = store[player].place(Spot(owner, dialogue, npc))
 
-    override fun setPlace(player: Player, owner: UUID, dialogue: String, node: String) {
-        store.update(player) { it.at(Spot(owner, dialogue), node) }
+    override fun setPlace(player: Player, owner: UUID, dialogue: String, npc: Int, node: String) {
+        store.update(player) { it.at(Spot(owner, dialogue, npc), node) }
     }
 
-    override fun has(player: Player, owner: UUID, dialogue: String, flag: String) = store[player].has(Spot(owner, dialogue), flag)
+    override fun has(player: Player, owner: UUID, dialogue: String, npc: Int, flag: String) = store[player].has(Spot(owner, dialogue, npc), flag)
 
-    override fun flag(player: Player, owner: UUID, dialogue: String, flag: String) {
-        store.update(player) { it.flagged(Spot(owner, dialogue), flag) }
+    override fun flag(player: Player, owner: UUID, dialogue: String, npc: Int, flag: String) {
+        store.update(player) { it.flagged(Spot(owner, dialogue, npc), flag) }
     }
 
     override fun reset(player: Player, dialogue: String) {
