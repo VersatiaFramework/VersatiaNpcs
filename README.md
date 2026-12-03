@@ -61,7 +61,7 @@ the server has started, at every reload and when a file changed, at the next con
 run at every opening, and `start` leads to a node, through branches with `if`/`unless` conditions; a node has a `text`,
 `actions` run as it opens and `choices`, each with a `text`, conditions deciding whether it shows, `actions` and a
 `next` node (none ends the conversation). Built in: the actions `checkpoint` (where the dialogue goes on next time)
-and `flag`, the conditions `npc` and `flag`, all kept per player (or character) and NPC. A right click on the NPC
+and `flag`, kept per player (or character) and NPC, and `experience` (points given), the conditions `npc` and `flag`. A right click on the NPC
 opens the window at the last checkpoint; texts are MiniMessage with the arguments `{player}` and `{npc}`.
 
 ## Other plugins

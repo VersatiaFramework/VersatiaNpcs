@@ -177,7 +177,7 @@ class DialogueReaderTest {
     fun `an unknown action fails listing the actions`() {
         val message = failure("start: a\nnodes:\n  a:\n    text: A\n    actions: [take: sword]")
         assertContains(message, "nodes.a.actions[1].take")
-        assertContains(message, "checkpoint, flag, give")
+        assertContains(message, "checkpoint, flag, experience, give")
     }
 
     @Test
@@ -185,6 +185,13 @@ class DialogueReaderTest {
         val message = failure("start: a\nnodes:\n  a:\n    text: A\n    choices:\n      - {text: X, if: {money: 5}}")
         assertContains(message, "nodes.a.choices[1].if.money")
         assertContains(message, "npc, flag, quest")
+    }
+
+    @Test
+    fun `experience gives a number of points above 0`() {
+        val dialogue = read("start: a\nnodes:\n  a:\n    text: A\n    actions: [experience: 15]")
+        assertEquals("experience", assertIs<Effect.Registered>(dialogue.nodes.getValue("a").actions.single()).name)
+        assertContains(failure("start: a\nnodes:\n  a:\n    text: A\n    actions: [experience: 0]"), "is not a number of experience points above 0")
     }
 
     @Test

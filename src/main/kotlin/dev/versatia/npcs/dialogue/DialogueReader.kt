@@ -89,6 +89,7 @@ internal class DialogueReader(private val vocabulary: DialogueVocabulary, privat
             when (name) {
                 CHECKPOINT -> if (argument.isAbsent) bareCheckpoint(argument) else Effect.Checkpoint(target(argument, ids))
                 FLAG -> Effect.Flag(named(argument, "a flag"))
+                EXPERIENCE -> experience(argument)
                 else -> (vocabulary.actions[name] ?: argument.fail("names no action; the actions are: ${available(ACTIONS_BUILT_IN, vocabulary.actions)}"))
                     .let { registered(name, argument, it.value, it) }
             }
@@ -109,6 +110,10 @@ internal class DialogueReader(private val vocabulary: DialogueVocabulary, privat
             },
         )
     }
+
+    // Experience points, as an orb gives them, mending left out
+    private fun experience(value: DialogueValue) = value.int().also { if (it < 1) value.fail("is not a number of experience points above 0") }
+        .let { points -> Effect.Registered(EXPERIENCE, { null }, { it.player.giveExp(points) }) }
 
     // What a plugin's read throws besides an error naming the place is still a mistake of the file, named here
     private fun <T> reading(value: DialogueValue, name: String, read: () -> T) = try {
@@ -164,6 +169,7 @@ internal class DialogueReader(private val vocabulary: DialogueVocabulary, privat
         private const val THEN = "then"
         private const val CHECKPOINT = "checkpoint"
         private const val FLAG = "flag"
+        private const val EXPERIENCE = "experience"
         private const val NPC = "npc"
 
         private val ROOT_KEYS = listOf(NPCS, START, ON_OPEN, NODES)
@@ -172,7 +178,7 @@ internal class DialogueReader(private val vocabulary: DialogueVocabulary, privat
         private val BRANCH_KEYS = listOf(IF, UNLESS, THEN)
 
         /** The built-in names, which no plugin can register. */
-        val ACTIONS_BUILT_IN = listOf(CHECKPOINT, FLAG)
+        val ACTIONS_BUILT_IN = listOf(CHECKPOINT, FLAG, EXPERIENCE)
         val CONDITIONS_BUILT_IN = listOf(NPC, FLAG)
     }
 }
