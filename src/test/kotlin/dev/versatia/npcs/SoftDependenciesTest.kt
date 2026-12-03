@@ -7,7 +7,7 @@ import kotlin.test.Test
 import kotlin.test.assertEquals
 import kotlin.test.assertTrue
 
-/** VersatiaNpcs with and without CommandAPI, as the generated descriptor tells VersatiaCore: only the command needs it. */
+/** VersatiaNpcs with and without CommandAPI and the Database module, as the generated descriptor tells VersatiaCore. */
 @OptIn(VersatiaInternalApi::class)
 class SoftDependenciesTest {
     private fun conditionsOf(simpleName: String): Set<String> {
@@ -20,8 +20,9 @@ class SoftDependenciesTest {
     }
 
     @Test
-    fun `the command needs CommandAPI, the rest nothing`() {
+    fun `the command needs CommandAPI, the progress of dialogues the Database module, the rest nothing`() {
         assertEquals(setOf("CommandAPI"), conditionsOf("NpcsCommand"))
-        for (name in listOf("NpcFile", "NpcPatrols", "NpcListener", "SkinRegistry", "NpcSkinsImpl", "NpcEditor", "EditorTool", "NpcSelection")) assertEquals(emptySet(), conditionsOf(name), name)
+        for (name in listOf("Progresses", "StoredProgress")) assertEquals(setOf("VersatiaModule-Database"), conditionsOf(name), name)
+        for (name in listOf("NpcFile", "NpcPatrols", "NpcListener", "SkinRegistry", "NpcSkinsImpl", "NpcEditor", "EditorTool", "NpcSelection", "DialogueBook", "DialogueRegistry", "DialoguesImpl", "Conversations")) assertEquals(emptySet(), conditionsOf(name), name)
     }
 }

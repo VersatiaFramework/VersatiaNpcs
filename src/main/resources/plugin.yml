@@ -9,9 +9,11 @@ description: Patrols, skins from other plugins and an in-game editor for Citizen
 depend:
   - VersatiaCore
   - Citizens
-# Optional: CommandAPI registers /npcs
+# Optional: CommandAPI registers /npcs; VersatiaModule-Database keeps where players are in dialogues, without which NPCs
+# speak none
 softdepend:
   - CommandAPI
+  - VersatiaModule-Database
 permissions:
   versatia.npcs.command.npcs:
     description: Edits NPCs, their routes and skins with /npcs and its tool, and sees the routes other editors select.

@@ -1,9 +1,10 @@
 # VersatiaNpcs
 
-Patrols, skins and an in-game editor for [Citizens](https://citizensnpcs.co/) NPCs on Paper 26.3, built on
+Patrols, skins, dialogues and an in-game editor for [Citizens](https://citizensnpcs.co/) NPCs on Paper 26.3, built on
 [Versatia](https://versatia.dev/). An NPC walks the points of its route round and round; builders draw the route with a
-tool, seeing every point, the path Citizens will really take and the legs too long for it; and an NPC may wear a skin
-another plugin offers, such as the look of a class.
+tool, seeing every point, the path Citizens will really take and the legs too long for it; an NPC may wear a skin
+another plugin offers, such as the look of a class; and it may speak a dialogue, a file of nodes and choices shown in a
+window, remembering where each player left it.
 
 ## Plugins it needs
 
@@ -12,6 +13,7 @@ another plugin offers, such as the look of a class.
 | VersatiaCore | required |
 | Citizens | required |
 | CommandAPI | optional: `/npcs`, without which NPCs cannot be edited |
+| VersatiaModule-Database | optional: dialogues, which keep each player's progress in the database and are not read without it |
 
 ## Editing NPCs
 
@@ -38,6 +40,9 @@ flames along a leg it will not walk.
 | `/npcs look <id>` | switches whether it turns to players near it |
 | `/npcs skin set <source> <path…>` | gives the selected NPC a skin of a source (`/npcs skin set characters warrior default`) |
 | `/npcs skin clear` | takes that skin off |
+| `/npcs dialogue set <id>` | makes the selected NPC speak a dialogue of `dialogues/` (`/npcs dialogue set town/guard`) |
+| `/npcs dialogue clear` | makes it speak none |
+| `/npcs dialogue reset <player> <id>` | an online player starts that dialogue anew, with every character of theirs |
 | `/npcs place` | right clicks with the tool move the selected NPC |
 | `/npcs route edit` | right clicks with the tool edit the selected NPC's route |
 | `/npcs route add [here] [position]` | adds a point at the block you look at (or where you stand), last or at a position |
@@ -45,8 +50,17 @@ flames along a leg it will not walk.
 | `/npcs route remove <position>` | removes a point |
 | `/npcs route clear` | removes the route |
 
-All need `versatia.npcs.command.npcs` (operators). Routes and chosen skins are kept in
+All need `versatia.npcs.command.npcs` (operators). Routes, chosen skins and dialogues are kept in
 `plugins/VersatiaNpcs/npcs.yml` by NPC number; Citizens keeps the NPCs themselves.
+
+## Dialogues
+
+A dialogue is a file of `plugins/VersatiaNpcs/dialogues/`, its id the path without `.yml` (`town/guard`), read once
+the server has started and at every reload, all files or none. Its `start` leads to a node, through branches with
+`if`/`unless` conditions; a node has a `text`, `actions` run as it opens and `choices`, each with a `text`, conditions
+deciding whether it shows, `actions` and a `next` node (none ends the conversation). Built in: the actions `checkpoint`
+(where the dialogue goes on next time) and `flag`, the conditions `npc` and `flag`. A right click on the NPC opens the
+window at the last checkpoint; texts are MiniMessage with the arguments `{player}` and `{npc}`.
 
 ## Other plugins
 
@@ -54,7 +68,14 @@ The skins of NPCs live in `plugins/VersatiaNpcs/skins.yml`, groups to any depth,
 (`/npcs skin set npcs village guards captain`). A plugin offers skins of its own by injecting `NpcSkins` and
 registering an `NpcSkinSource` under a name, at every start and reload of what its skins are read from: the source
 lists the paths of its skins (`warrior/noble`) and gives the texture of each. VersatiaRpg-Characters registers the
-looks of its `skins` folder as `characters`. VersatiaNpcs fires no events of its own; Citizens' events cover its NPCs.
+looks of its `skins` folder as `characters`.
+
+A plugin adds to dialogues by injecting `Dialogues` in a `PLUGIN_START_ONLY` function: actions (`DialogueAction`,
+which reads its value from the file and may refuse with a reason the player reads under the choice), conditions
+(`DialogueCondition`), MiniMessage tags for the texts, and, for one plugin of the server, whose progress a player uses
+(the character they play rather than the player). What a plugin added goes when it stops.
+
+Every event VersatiaNpcs fires, when it fires and what a listener can do: [docs/events.md](docs/events.md).
 
 The documentation is on the site: [VersatiaNpcs](https://versatia.dev/experimental/plugins/npcs) for developers and
 [VersatiaNpcs](https://versatia.dev/admin/experimental/npcs) for server admins.

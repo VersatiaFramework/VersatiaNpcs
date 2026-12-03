@@ -10,7 +10,7 @@ class ShippedFilesTest {
     @Test
     fun `the messages hold every key the code names`() {
         val messages = YamlConfiguration.loadConfiguration(requireNotNull(javaClass.getResourceAsStream("/resources/messages/npcs.yml")).reader())
-        val key = Regex("""(?<!Value\()"((?:command|editor|menu|route|skin|hologram)(?:\.[a-z-]+)+)"""")
+        val key = Regex("""(?<!Value\()"((?:command|editor|menu|route|skin|hologram|dialogue)(?:\.[a-z-]+)+)"""")
         val named = File("src/main/kotlin").walk().filter { it.extension == "kt" }.flatMap { file -> key.findAll(file.readText()).map { it.groupValues[1] } }.toSet()
         assertTrue(named.size >= 40, "found only $named in the sources")
         for (name in named) assertTrue(messages.isString(name), "messages/npcs.yml lacks $name")

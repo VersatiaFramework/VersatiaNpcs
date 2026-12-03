@@ -17,7 +17,8 @@ import org.bukkit.Location
 import org.bukkit.configuration.file.YamlConfiguration
 
 /**
- * npcs.yml of the data folder: per Citizens NPC, by its number, the points of its patrol and the skin chosen for it. A
+ * npcs.yml of the data folder: per Citizens NPC, by its number, the points of its patrol, the skin chosen for it and the
+ * dialogue it speaks. A
  * file that does not parse fails the start or the reload, keeping what was read before. Every change is written at
  * once, off the server thread. Server thread only.
  */
@@ -69,6 +70,14 @@ internal class NpcFile(plugin: NpcsPlugin, private val scope: PluginScope, priva
         save()
     }
 
+    /** The id of the dialogue [npc] speaks, when it speaks one. */
+    fun dialogue(npc: Int): String? = yaml.getString(dialogueOf(npc))
+
+    fun setDialogue(npc: Int, dialogue: String?) {
+        yaml.set(dialogueOf(npc), dialogue)
+        save()
+    }
+
     /** Forgets everything about an NPC that is no more. */
     fun forget(npc: Int) {
         if (!yaml.contains("npcs.$npc")) return
@@ -94,6 +103,8 @@ internal class NpcFile(plugin: NpcsPlugin, private val scope: PluginScope, priva
     private fun waypointsOf(npc: Int) = "npcs.$npc.patrol"
 
     private fun skinOf(npc: Int) = "npcs.$npc.skin"
+
+    private fun dialogueOf(npc: Int) = "npcs.$npc.dialogue"
 
     private companion object {
         const val FILE = "npcs.yml"

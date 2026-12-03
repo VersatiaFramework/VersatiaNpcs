@@ -290,6 +290,8 @@ internal class NpcEditor(
         messages[if (npc.getOrAddTrait(LookClose::class.java).isEnabled) "menu.look-on" else "menu.look-off"].send(player, id)
         val skin = file.skin(npc.id)
         if (skin == null) messages["menu.skin-none"].send(player, id) else messages["menu.skin"].send(player, id, arg("skin", skin.toString()))
+        val dialogue = file.dialogue(npc.id)
+        if (dialogue == null) messages["menu.dialogue-none"].send(player, id) else messages["menu.dialogue"].send(player, id, arg("dialogue", dialogue))
         if (file.waypoints(npc.id).isEmpty()) {
             messages["menu.route-edit"].send(player, id)
             messages["menu.place"].send(player, id)

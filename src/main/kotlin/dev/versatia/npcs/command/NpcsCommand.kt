@@ -12,9 +12,11 @@ import dev.jorel.commandapi.kotlindsl.stringArgument
 import dev.jorel.commandapi.kotlindsl.subcommand
 import dev.versatia.ConditionalOnPlugin
 import dev.versatia.Phase
+import dev.versatia.VersatiaEngine
 import dev.versatia.lifecycle.AutoInvoke
 import dev.versatia.messages.Messages
 import dev.versatia.npcs.NpcsPlugin
+import dev.versatia.npcs.dialogue.DialogueBook
 import dev.versatia.npcs.editor.NpcEditor
 import dev.versatia.npcs.editor.NpcSelection
 import dev.versatia.npcs.patrol.NpcPatrols
@@ -22,6 +24,8 @@ import dev.versatia.npcs.route.NpcFile
 import dev.versatia.npcs.skin.SkinCheck
 import dev.versatia.npcs.skin.SkinRegistry
 import dev.versatia.npcs.skin.skinCompletions
+import dev.versatia.onlinePlayers
+import dev.versatia.playerOrNull
 import dev.versatia.text.arg
 import net.citizensnpcs.api.CitizensAPI
 import net.citizensnpcs.api.npc.NPC
@@ -34,8 +38,8 @@ import org.bukkit.entity.Player
 /**
  * `/npcs` for builders: `edit [id]`, editing the NPC they look at (or the one numbered so) with the tool, `stop`,
  * `create <name>`, `delete <id> [confirm]`, `rename <id> <name>`, `type <id> <type>`, `look <id>`, `skin set <source>
- * <path…>` and `skin clear`, `place`, and `route edit|add [here] [position]|list|remove <position>|clear`, which act on the
- * selected NPC. Registered only while the CommandAPI plugin is on the server.
+ * <path…>` and `skin clear`, `dialogue set <id>`, `dialogue clear` and `dialogue reset <player> <id>`, `place`, and `route edit|add [here] [position]|list|
+ * remove <position>|clear`, which act on the selected NPC. Registered only while the CommandAPI plugin is on the server.
  */
 @ConditionalOnPlugin("CommandAPI")
 internal object NpcsCommand {
@@ -49,6 +53,7 @@ internal object NpcsCommand {
         file: NpcFile,
         patrols: NpcPatrols,
         skins: SkinRegistry,
+        dialogues: DialogueBook,
         messages: Messages,
     ) = commandAPICommand(NAME, plugin) {
         withPermission(NpcSelection.PERMISSION)
@@ -159,6 +164,48 @@ internal object NpcsCommand {
                     val npc = selected(player) ?: return@playerExecutor
                     skins.clear(npc)
                     messages["command.skin-cleared"].send(player, arg("id", npc.id))
+                }
+            }
+        }
+        subcommand("dialogue") {
+            anyExecutor { sender, _ -> messages["command.dialogue-usage"].send(sender) }
+            // An id holds a / for each folder, which a single word cannot
+            val ids = ArgumentSuggestions.stringCollection<CommandSender> { dialogues.ids.sorted() }
+
+            /** True when [id] names a dialogue that was read, else a reply saying which are. */
+            fun known(sender: CommandSender, id: String) = when {
+                dialogues.ids.isEmpty() -> false.also { messages["dialogue.none-read"].send(sender) }
+                dialogues[id] == null -> false.also { messages["dialogue.unknown"].send(sender, arg("dialogue", id), arg("dialogues", dialogues.ids.sorted().joinToString())) }
+                else -> true
+            }
+
+            subcommand("set") {
+                greedyStringArgument("dialogue") { replaceSuggestions(ids) }
+                playerExecutor { player, args ->
+                    val npc = selected(player) ?: return@playerExecutor
+                    val id = (args["dialogue"] as String).trim()
+                    if (!known(player, id)) return@playerExecutor
+                    file.setDialogue(npc.id, id)
+                    messages["dialogue.chosen"].send(player, arg("id", npc.id), arg("dialogue", id))
+                }
+            }
+            subcommand("reset") {
+                stringArgument("player") { replaceSuggestions(ArgumentSuggestions.stringCollection { VersatiaEngine.onlinePlayers.map { it.name } }) }
+                greedyStringArgument("dialogue") { replaceSuggestions(ids) }
+                anyExecutor { sender, args ->
+                    val name = args["player"] as String
+                    val player = VersatiaEngine.playerOrNull(name) ?: return@anyExecutor messages["dialogue.no-player"].send(sender, arg("player", name))
+                    val id = (args["dialogue"] as String).trim()
+                    if (!known(sender, id)) return@anyExecutor
+                    dialogues.progress.reset(player, id)
+                    messages["dialogue.reset"].send(sender, arg("player", player), arg("dialogue", id))
+                }
+            }
+            subcommand("clear") {
+                playerExecutor { player, _ ->
+                    val npc = selected(player) ?: return@playerExecutor
+                    file.setDialogue(npc.id, null)
+                    messages["dialogue.cleared"].send(player, arg("id", npc.id))
                 }
             }
         }

@@ -1,6 +1,6 @@
 # The texts of VersatiaNpcs. {id} is an NPC's number, {name} its name.
 command:
-  help: '<neutral><heading>/npcs</heading> <hint>edit [\<id>], stop, create \<name>, delete \<id>, rename \<id> \<name>, type \<id> \<type>, look \<id>, skin set|clear, place, route edit|add|list|remove|clear</hint>'
+  help: '<neutral><heading>/npcs</heading> <hint>edit [\<id>], stop, create \<name>, delete \<id>, rename \<id> \<name>, type \<id> \<type>, look \<id>, skin set|clear, dialogue set|clear|reset, place, route edit|add|list|remove|clear</hint>'
   no-npc: "<negative>There is no NPC {id}. <hint>Citizens lists them: <accent>/npc list</accent></hint>"
   none-selected: "<negative>You selected no NPC. <hint>Look at one and use <accent>/npcs edit</accent>, or right click one with the tool.</hint>"
   created: "<positive>You created the NPC {id}, {name}, and selected it."
@@ -14,6 +14,7 @@ command:
   look-off: "<positive>The NPC {id} no longer turns to players."
   skin-usage: '<neutral><heading>/npcs skin</heading> <hint>set \<source> \<path…>, such as <accent>/npcs skin set characters warrior default</accent>, or clear</hint>'
   skin-cleared: "<positive>The NPC {id} wears no skin of a source any more."
+  dialogue-usage: '<neutral><heading>/npcs dialogue</heading> <hint>set \<id>, a file of dialogues/ without .yml, such as <accent>/npcs dialogue set talmeria/guard</accent>, clear, or reset \<player> \<id></hint>'
 
 # The tool and what its clicks do
 editor:
@@ -44,6 +45,8 @@ menu:
   look-off: "<neutral><label>Turns to players:</label> no <click:run_command:'/npcs look {id}'>Let it</click>"
   skin: "<neutral><label>Skin:</label> {skin} <click:suggest_command:'/npcs skin set '>Change</click>"
   skin-none: "<neutral><label>Skin:</label> none of a source <click:suggest_command:'/npcs skin set '>Choose</click>"
+  dialogue: "<neutral><label>Dialogue:</label> {dialogue} <click:suggest_command:'/npcs dialogue set '>Change</click> <click:run_command:'/npcs dialogue clear'>Remove</click>"
+  dialogue-none: "<neutral><label>Dialogue:</label> none <click:suggest_command:'/npcs dialogue set '>Choose</click>"
   route-edit: "<neutral><click:run_command:'/npcs route edit'>Draw a route</click>"
   place: "<neutral><click:run_command:'/npcs place'>Place it with the tool</click>"
   route-clear: "<neutral><click:run_command:'/npcs route clear'>Clear its route</click>"
@@ -78,3 +81,23 @@ hologram:
   point-too-far-selected: "<warning><b>[{position}/{count} · {id} {name}]</b>"
   # Over a point whose leg to the next one is longer than the pathfinder reaches, {distance} blocks
   too-far: "<negative>Too far: {distance} blocks"
+
+# Conversations. {choice} is a choice as its dialogue words it, {reason} why an action of it refuses now, {npc} an NPC's name
+dialogue:
+  choice: "<clickable>{choice}</clickable>"
+  choice-blocked: "<negative>{choice}</negative>"
+  reason: "<hint>{reason}</hint>"
+  close: "Goodbye"
+  broken: "<negative>{npc} cannot talk now. <hint>The server's log says why.</hint>"
+  # A plugin denied a conversation or a choice without a sentence of its own
+  denied: "<negative>{npc} does not talk to you now."
+  # The plugin deciding whose progress a player uses names nobody, such as while they play no character
+  nobody: "<negative>You cannot talk to {npc} now."
+  # /npcs dialogue set: {dialogue} an id, {dialogues} those dialogues/ holds
+  chosen: "<positive>The NPC {id} speaks {dialogue} now."
+  cleared: "<positive>The NPC {id} speaks no dialogue now."
+  unknown: "<negative>There is no dialogue {dialogue}; dialogues/ holds {dialogues}."
+  # /npcs dialogue reset: {player} is online, and starts {dialogue} anew
+  reset: "<positive>{player} starts {dialogue} anew, with every character."
+  no-player: "<negative>{player} is not online."
+  none-read: "<negative>No dialogue is read. <hint>Dialogues need VersatiaModule-Database; with it, put one in plugins/VersatiaNpcs/dialogues/ and reload: <accent>/versatia reload npcs</accent></hint>"

@@ -32,12 +32,15 @@ dependencies {
     implementation(libs.commandapi.kotlin.paper)
     // Citizens is a dependency on the server; its API is all the plugin compiles against
     compileOnly(libs.citizens) { isTransitive = false }
+    // The Database module is a soft dependency on the server: it keeps the players' progress in dialogues
+    compileOnly(libs.versatia.database)
 
     testImplementation(kotlin("test"))
     testImplementation(libs.versatia.api)
     // VersatiaAPI leaves the Paper API to the server; the tests need it on their classpath
     testImplementation(libs.paper.api)
     testImplementation(libs.citizens) { isTransitive = false }
+    testImplementation(libs.versatia.database)
     testRuntimeOnly(libs.junit.platform.launcher)
 }
 
