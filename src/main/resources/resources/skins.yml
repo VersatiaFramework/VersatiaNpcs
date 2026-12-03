@@ -1,0 +1,7 @@
+# The skins of NPCs, offered to /npcs skin set as the source npcs: groups to any depth, each skin a value and a
+# signature as mineskin.org gives them. Names are 1 to 64 lower-case letters, digits, _ and -. A skin is chosen by its
+# path, the words of its groups and its name: /npcs skin set npcs village guards captain.
+#village:
+#  smith: {value: "...", signature: "..."}
+#  guards:
+#    captain: {value: "...", signature: "..."}

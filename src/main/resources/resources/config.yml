@@ -1,0 +1,12 @@
+# How builders edit NPCs: /npcs edit gives them the tool, /npcs stop takes it away.
+editor:
+  # The item they edit NPCs with, a material name; it acts only in their main hand while they edit
+  tool: BLAZE_ROD
+  # How far a click into the air reaches and how far /npcs edit finds the NPC you look at, in blocks
+  reach: 200
+  # The blocks outlining the block each point of a route stands on, and a point a leg too long for the pathfinder goes
+  # through. An outline glows in the colour of the dye its block is made with.
+  point-block: ORANGE_STAINED_GLASS
+  too-far-block: RED_STAINED_GLASS
+  # Whether the outlines glow, seen through the terrain
+  mark-glow: true

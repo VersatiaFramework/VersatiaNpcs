@@ -1,0 +1,18 @@
+name: VersatiaNpcs
+version: '${version}'
+main: dev.versatia.npcs.NpcsPlugin
+api-version: '26.3'
+author: Versatia
+website: https://versatia.dev/
+description: Patrols, skins from other plugins and an in-game editor for Citizens NPCs.
+# Kotlin and kotlinx.coroutines classes come from VersatiaCore's class loader; do not list kotlin-stdlib or kotlinx-coroutines here
+depend:
+  - VersatiaCore
+  - Citizens
+# Optional: CommandAPI registers /npcs
+softdepend:
+  - CommandAPI
+permissions:
+  versatia.npcs.command.npcs:
+    description: Edits NPCs, their routes and skins with /npcs and its tool, and sees the routes other editors select.
+    default: op

@@ -1,0 +1,80 @@
+# The texts of VersatiaNpcs. {id} is an NPC's number, {name} its name.
+command:
+  help: '<neutral><heading>/npcs</heading> <hint>edit [\<id>], stop, create \<name>, delete \<id>, rename \<id> \<name>, type \<id> \<type>, look \<id>, skin set|clear, place, route edit|add|list|remove|clear</hint>'
+  no-npc: "<negative>There is no NPC {id}. <hint>Citizens lists them: <accent>/npc list</accent></hint>"
+  none-selected: "<negative>You selected no NPC. <hint>Look at one and use <accent>/npcs edit</accent>, or right click one with the tool.</hint>"
+  created: "<positive>You created the NPC {id}, {name}, and selected it."
+  delete-confirm: "<warning>This deletes the NPC {id}, {name}, with its route. <click:run_command:'/npcs delete {id} confirm'>Delete it</click>"
+  deleted: "<positive>The NPC {id}, {name}, is deleted."
+  renamed: "<positive>The NPC {id} is {name} now."
+  # {example} is a type that works
+  no-type: "<negative>{type} is no living entity type; try {example}."
+  retyped: "<positive>The NPC {id} is a {type} now."
+  look-on: "<positive>The NPC {id} turns to players near it."
+  look-off: "<positive>The NPC {id} no longer turns to players."
+  skin-usage: '<neutral><heading>/npcs skin</heading> <hint>set \<source> \<path…>, such as <accent>/npcs skin set characters warrior default</accent>, or clear</hint>'
+  skin-cleared: "<positive>The NPC {id} wears no skin of a source any more."
+
+# The tool and what its clicks do
+editor:
+  tool: "NPC tool"
+  tool-lore: "<hint>Right click an NPC, left or right click a block</hint>"
+  # /npcs edit without an NPC in sight
+  started: "<positive>You edit NPCs. <hint>Right click one to select it; left click a block to create one there.</hint> <click:run_command:'/npcs stop'>Stop editing</click>"
+  stopped: "<neutral>You stopped editing NPCs."
+  not-editing: "<negative>You edit no NPC: <accent>/npcs edit</accent>"
+  out-of-reach: "<warning>No block in reach."
+  # A right click on a block for an NPC without a route, before the builder chose what clicks do
+  no-mode: "<warning>The NPC {id} has no route. <click:run_command:'/npcs route edit'>Draw a route</click> <click:run_command:'/npcs place'>Place it</click>"
+  # On the action bar while a route is edited: {count} points, {position} the one picked
+  bar: "<neutral><label>Route of the NPC {id}:</label> {count} points"
+  bar-picked: "<neutral><label>Route of the NPC {id}:</label> {count} points, point {position} picked"
+  deselected: "<neutral>You no longer select the NPC {id}."
+  mode-route: "<positive>You edit the route of the NPC {id}. <hint>Right click a block to add a point; left click a point to pick it, then right click where it goes; sneak and left click a point to remove it.</hint>"
+  mode-place: "<positive>You place the NPC {id}. <hint>Right click a block to move it there.</hint>"
+  moved: "<positive>The NPC {id} stands where you clicked."
+  offer-create: "<neutral><click:suggest_command:'/npcs create '>Create an NPC here</click>"
+
+# The menu of a selected NPC, each line a button
+menu:
+  heading: "<neutral><heading>NPC {id}: {name}</heading>"
+  rename: "<neutral><click:suggest_command:'/npcs rename {id} '>Rename</click>"
+  type: "<neutral><click:suggest_command:'/npcs type {id} '>Change its type</click>"
+  look-on: "<neutral><label>Turns to players:</label> yes <click:run_command:'/npcs look {id}'>Stop it</click>"
+  look-off: "<neutral><label>Turns to players:</label> no <click:run_command:'/npcs look {id}'>Let it</click>"
+  skin: "<neutral><label>Skin:</label> {skin} <click:suggest_command:'/npcs skin set '>Change</click>"
+  skin-none: "<neutral><label>Skin:</label> none of a source <click:suggest_command:'/npcs skin set '>Choose</click>"
+  route-edit: "<neutral><click:run_command:'/npcs route edit'>Draw a route</click>"
+  place: "<neutral><click:run_command:'/npcs place'>Place it with the tool</click>"
+  route-clear: "<neutral><click:run_command:'/npcs route clear'>Clear its route</click>"
+  delete: "<neutral><click:run_command:'/npcs delete {id}'><negative>Delete</negative></click>"
+  stop: "<neutral><click:run_command:'/npcs stop'>Stop editing</click>"
+
+# Routes: {position} is a point's number along the route
+route:
+  added: "<positive>Point {position} joined the route of the NPC {id}."
+  removed: "<positive>Point {position} left the route of the NPC {id}."
+  cleared: "<positive>The NPC {id} has no route now."
+  no-point: "<negative>The route of the NPC {id} has no point {position}."
+  other-world: "<negative>Every point of the route of the NPC {id} lies in one world."
+  no-block: "<negative>You look at no block in reach. <hint>Look at one, or add the point where you stand: <accent>/npcs route add here</accent></hint>"
+  empty: "<neutral>The NPC {id} has no route."
+  heading: "<neutral><heading>Route of the NPC {id}, {name}</heading> <hint>{count} points</hint>"
+  line: "<neutral>{position}. {world} {x} {y} {z}"
+
+# /npcs skin set: {skin} is a skin as the command takes it, {next} the words that fit next
+skin:
+  chosen: "<positive>The NPC {id} wears {skin}."
+  no-sources: "<negative>No plugin gives NPC skins."
+  incomplete: "<neutral>{skin} is no skin yet; it goes on with {next}."
+  unknown: "<negative>There is no skin {skin}; there fits {next}."
+  unusable: "<negative>{skin} has no valid texture."
+
+# Over the points of the routes editors select: {position} of {count}, of the NPC {id}, {name}
+hologram:
+  point: "<neutral>{position}/{count} · {id} {name}"
+  point-selected: "<neutral><b>[{position}/{count} · {id} {name}]</b>"
+  point-too-far: "<warning>{position}/{count} · {id} {name}"
+  point-too-far-selected: "<warning><b>[{position}/{count} · {id} {name}]</b>"
+  # Over a point whose leg to the next one is longer than the pathfinder reaches, {distance} blocks
+  too-far: "<negative>Too far: {distance} blocks"
