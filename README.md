@@ -72,8 +72,9 @@ looks of its `skins` folder as `characters`.
 
 A plugin adds to dialogues by injecting `Dialogues` in a `PLUGIN_START_ONLY` function: actions (`DialogueAction`,
 which reads its value from the file and may refuse with a reason the player reads under the choice), conditions
-(`DialogueCondition`), MiniMessage tags for the texts, and, for one plugin of the server, whose progress a player uses
-(the character they play rather than the player). What a plugin added goes when it stops.
+(`DialogueCondition`) and, for one plugin of the server, whose progress a player uses (the character they play rather
+than the player). What a plugin added goes when it stops. The texts of dialogues use the server's tags, which a plugin
+adds with `@ServerTag`; VersatiaNpcs adds `<npc:4>`, the name of an NPC by its number, to every plugin's texts.
 
 Every event VersatiaNpcs fires, when it fires and what a listener can do: [docs/events.md](docs/events.md).
 

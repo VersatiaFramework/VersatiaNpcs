@@ -136,6 +136,8 @@ internal class Conversations(
         val current = open[player.uniqueId]?.takeIf { it.serial == shown } ?: return
         val (dialogue, npc, owner) = Triple(current.dialogue, current.npc, current.owner)
         guarded<Unit>(player, npc, dialogue) {
+            // A player who plays another character since the window opened talks no more for the one before
+            if (registry.ownerOf(player) != owner) return@guarded end(player, DialogueEndedEvent.Cause.CLOSED, close = true)
             val talk = TalkAt(player, npc, dialogue.id, node.id, choice.id, owner)
             // What the window showed may have changed since, or a plugin denies: show the node as it is now
             if (!opens(choice.gate, talk) || choice.actions.any { refusal(it, talk) != null } ||

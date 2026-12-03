@@ -77,7 +77,7 @@ After a conversation ended, for `cause`:
 | `cause` | When |
 |---|---|
 | `CHOICE` | the player picked a choice leading to no node |
-| `CLOSED` | the player closed the window with its button, or with Escape, which the server learns of only when the player next talks to an NPC; also when a plugin forgets the progress of the character talking |
+| `CLOSED` | the player closed the window with its button, or with Escape, which the server learns of only when the player next talks to an NPC; also when a plugin forgets the progress of the character talking, or the player clicks after they came to play another character |
 | `LEFT` | the player left the server |
 | `INTERRUPTED` | VersatiaNpcs reloaded or stopped, which closes every window |
 | `FAILED` | an action, a condition or a text failed; the server's log says why |

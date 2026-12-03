@@ -82,7 +82,10 @@ class DialogueEndedEvent(val player: Player, val npc: NPC, val dialogue: String,
         /** A choice leading to no node. */
         CHOICE,
 
-        /** The window's button, or Escape, which the server learns of only when the player next talks to an NPC. */
+        /**
+         * The window's button, or Escape, which the server learns of only when the player next talks to an NPC; also a
+         * click after the player came to use other progress (another character), or after a plugin forgot theirs.
+         */
         CLOSED,
 
         /** The player left the server. */

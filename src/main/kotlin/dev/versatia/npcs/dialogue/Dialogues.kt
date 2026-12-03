@@ -1,6 +1,5 @@
 package dev.versatia.npcs.dialogue
 
-import dev.versatia.text.ArgumentTag
 import java.util.UUID
 import net.citizensnpcs.api.npc.NPC
 import org.bukkit.entity.Player
@@ -17,9 +16,6 @@ interface Dialogues {
 
     /** Adds the condition [name] (`if: {quest: ...}`), a word of lower-case letters, digits, `_` and `-`. */
     fun <T : Any> condition(name: String, condition: DialogueCondition<T>)
-
-    /** Adds the tag `<name:...>` to the texts of dialogues, resolved with the arguments `player` and `npc` in hand. */
-    fun tag(name: String, tag: ArgumentTag)
 
     /**
      * Decides whose progress a player's conversations use: [owner] gives the UUID of the character they play, null while

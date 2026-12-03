@@ -9,17 +9,15 @@ import dev.versatia.text.Text
 import dev.versatia.util.config.ConfigurationValueException
 import java.util.logging.Logger
 import net.citizensnpcs.api.CitizensAPI
-import net.kyori.adventure.text.Component
-import net.kyori.adventure.text.minimessage.tag.Tag
 import org.bukkit.event.EventHandler
 import org.bukkit.event.Listener
 import org.bukkit.event.server.ServerLoadEvent
 
 /**
- * The dialogues of the dialogues folder, read once the server has started, when every plugin has registered its actions,
- * conditions and tags, and again at every reload, which a mistake fails, keeping the dialogues read before; a mistake
+ * The dialogues of the dialogues folder, read once the server has started, when every plugin has registered its actions
+ * and conditions and added its server tags, and again at every reload, which a mistake fails, keeping the dialogues read before; a mistake
  * at the server's start leaves no dialogue and is logged. Their texts may use the arguments `player` and `npc` and the
- * tag `<npc:4>`, the name of an NPC by its number. Without VersatiaModule-Database, which keeps the players' progress,
+ * server's tags, such as `<npc:4>`, the name of an NPC by its number. Without VersatiaModule-Database, which keeps the players' progress,
  * no dialogue is read. Server thread only.
  */
 @LocalBean
@@ -39,14 +37,6 @@ internal class DialogueBook(
     val ids get() = dialogues.keys
 
     operator fun get(id: String) = dialogues[id]
-
-    @AutoInvoke(Phase.PLUGIN_START_ONLY)
-    fun registerTag() = text.tag(NPC_TAG) { arguments, _, _ ->
-        val number = arguments.popOr("<$NPC_TAG> names an NPC by its number: <$NPC_TAG:4>").value()
-        val npc = number.toIntOrNull()?.let(CitizensAPI.getNPCRegistry()::getById)
-            ?: throw IllegalArgumentException("<$NPC_TAG:$number> names no NPC; Citizens lists them with /npc list")
-        Tag.selfClosingInserting(Component.text(npc.name))
-    }
 
     @AutoInvoke(Phase.PLUGIN_RELOAD_OR_START)
     fun reload() {
@@ -94,6 +84,5 @@ internal class DialogueBook(
 
     companion object {
         val ARGUMENTS = listOf("player", "npc")
-        const val NPC_TAG = "npc"
     }
 }
